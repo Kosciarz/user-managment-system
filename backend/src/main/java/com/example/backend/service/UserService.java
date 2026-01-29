@@ -1,0 +1,41 @@
+package com.example.backend.service;
+
+import com.example.backend.dto.UserRequestDto;
+import com.example.backend.dto.UserResponseDto;
+import com.example.backend.exception.UserNotFoundException;
+import com.example.backend.model.User;
+import com.example.backend.repository.UserRepository;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public class UserService {
+
+    private final UserRepository userRepository;
+
+    public UserService(UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
+
+    public List<User> findAll() {
+        return userRepository.findAll();
+    }
+
+    public User findById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new UserNotFoundException(id));
+    }
+
+    public User create(UserRequestDto dto) {
+        User user = new User();
+        user.setName(dto.name());
+        user.setEmail(dto.email());
+        return userRepository.save(user);
+    }
+
+    public void delete(Long id) {
+        userRepository.deleteById(id);
+    }
+
+}
