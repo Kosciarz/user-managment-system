@@ -1,7 +1,9 @@
 package com.example.backend.controller;
 
+import com.example.backend.dto.UpdateUserDto;
 import com.example.backend.dto.UserRequestDto;
 import com.example.backend.dto.UserResponseDto;
+import com.example.backend.exception.ConfilictException;
 import com.example.backend.model.User;
 import com.example.backend.repository.UserRepository;
 import com.example.backend.service.UserService;
@@ -41,4 +43,7 @@ class UserController {
     public void delete(@PathVariable Long id) {
         userService.delete(id);
     }
+
+    @PatchMapping("/{id}")
+    public User update(@PathVariable Long id, @RequestBody UpdateUserDto dto) throws ConfilictException { return userService.update(id, dto); }
 }
