@@ -1,26 +1,20 @@
-import {useState, useEffect, useRef} from "react";
+import {useState, useEffect} from "react";
 import "./UserList.css";
-import {User} from "./User";
+import User from "./User";
+import AddUserForm from "./AddUserForm.tsx";
 
-export type User = {
+export type UserData = {
     id: number;
     name: string;
     email: string;
 };
 
-export type UserData = {
-    name: string;
-    email: string;
-};
+const URL = "http://localhost:8080/api/users";
 
 const UserList = () => {
-    const URL = "http://localhost:8080/api/users";
-
+    const [users, setUsers] = useState<UserData[]>([]);
     const [isLoaded, setIsLoaded] = useState(false);
-    const [users, setUsers] = useState<User[]>([]);
-    const [userData, setUserData] = useState<UserData>({name: "", email: ""});
 
-    const dialogRef = useRef<HTMLDialogElement>(null);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -34,7 +28,7 @@ const UserList = () => {
                     throw new Error(`Request failed: ${response.status}`);
                 }
 
-                const data: User[] = await response.json();
+                const data: UserData[] = await response.json();
                 setUsers(data);
             } catch (e) {
                 console.error("Error:", e);
@@ -48,16 +42,14 @@ const UserList = () => {
         };
     }, []);
 
-    const addUser = async (e: React.SubmitEvent) => {
-        e.preventDefault();
-
+    const addUser = async (name: string, email: string) => {
         try {
             const response = await fetch(URL, {
                 method: "POST",
                 headers: {"Content-type": "application/json"},
                 body: JSON.stringify({
-                    name: userData.name.trim(),
-                    email: userData.email.trim(),
+                    name: name.trim(),
+                    email: email.trim(),
                 }),
             });
             if (!response.ok) {
@@ -78,13 +70,13 @@ const UserList = () => {
                 throw new Error(`Request failed: ${response.status}`);
             }
 
-            setUsers((u: User[]) => u.filter((user) => user.id !== id));
+            setUsers((u: UserData[]) => u.filter((user) => user.id !== id));
         } catch (e) {
             console.error("Error", e);
         }
     };
 
-    const updateUser = async (data: User) => {
+    const updateUser = async (data: UserData) => {
         try {
             const response = await fetch(`${URL}/${data.id}`, {
                 method: "PATCH",
@@ -107,36 +99,18 @@ const UserList = () => {
 
     return (
         <div className="main">
-            <form className="form" onSubmit={addUser}>
-                <input
-                    className="form__input form__input--name"
-                    type="text"
-                    name="name"
-                    placeholder="Podaj imie..."
-                    value={userData.name}
-                    onChange={(e) => setUserData({...userData, name: e.target.value})}
-                />
-                <input
-                    className="form__input form__input--email"
-                    type="email"
-                    name="email"
-                    placeholder="Podaj email..."
-                    value={userData.email}
-                    onChange={(e) => setUserData({...userData, email: e.target.value})}
-                />
-                <button type="submit" className="form__button">
-                    Dodaj
-                </button>
-            </form>
+            <AddUserForm
+                onSubmit={(name: string, email: string) => addUser(name, email)}
+            />
             <ul className="user__list">
                 {isLoaded &&
-                    users.map((user: User) => (
+                    users.map((user: UserData) => (
                         <User
                             key={user.id}
                             user={user}
-                            dialogRef={dialogRef}
-                            onUpdate={(name: string, email: string) => updateUser({id: user.id, name, email})}
-                            onDelete={() => deleteUser(user.id)}/>
+                            onUpdate={(updateData) => updateUser(updateData)}
+                            onDelete={() => deleteUser(user.id)}
+                        />
                     ))}
             </ul>
         </div>

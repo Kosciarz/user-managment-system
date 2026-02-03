@@ -1,37 +1,62 @@
 import "./UpdateDialog.css";
-import type {User} from "./UserList.tsx";
+import type {UserData} from "./UserList.tsx";
+import {useState} from "react";
 
 export type UpdateDialogProps = {
     dialogRef: React.RefObject<HTMLDialogElement | null>;
     userId: number;
-    onSubmit: (data: User) => void
+    onSubmit: (data: UserData) => void
     onClose: () => void;
 }
 
 const UpdateDialog = ({dialogRef, userId, onSubmit, onClose}: UpdateDialogProps) => {
-    const handleSubmit =  (event: React.SubmitEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        const formData = new FormData(event.currentTarget);
-        const name = formData.get("name") as string;
-        const email = formData.get("email") as string;
-        onSubmit({id: userId, name, email} as User);
-        onClose();
-    };
+    const [userName, setUserName] = useState("");
+    const [userEmail, setUserEmail] = useState("");
 
-    const handleOnClose = () => {
-        onClose();
+    const resetForm = () => {
+        setUserName("");
+        setUserEmail("");
     }
+
+    const handleSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (userName.trim() && userEmail.trim()) {
+            onSubmit({id: userId, name: userName, email: userEmail});
+            resetForm();
+            onClose();
+        }
+    };
 
     return (
         <dialog className="dialog" ref={dialogRef}>
             <form method="dialog" className="dialog__form" onSubmit={handleSubmit}>
-                <label className="form__label" htmlFor="name">Name:</label>
-                <input className="form__input" type="text" id="name" name="name"/>
-                <label className="form__label" htmlFor="email">Email:</label>
-                <input className="form__input" type="email" id="email" name="email"/>
+                <div className="form__input__group">
+                    <label className="form__label" htmlFor="name">Imie:</label>
+                    <input
+                        className="form__input"
+                        type="text"
+                        id="name"
+                        name="name"
+                        placeholder="Podaj imie..."
+                        value={userName}
+                        onChange={(e) => setUserName(e.target.value)}
+                    />
+                </div>
+                <div className="form__input__group">
+                    <label className="form__label" htmlFor="email">Email:</label>
+                    <input
+                        className="form__input"
+                        type="email"
+                        id="email"
+                        name="email"
+                        placeholder="Podaj email..."
+                        value={userEmail}
+                        onChange={(e) => setUserEmail(e.target.value)}
+                    />
+                </div>
                 <div className="form__button__group">
-                    <button className="button button--cancel" type="reset" onClick={handleOnClose}>Cancel</button>
-                    <button className="button button--submit" type="submit">Update</button>
+                    <button className="button button--update" type="submit">Update</button>
+                    <button className="button button--cancel" type="reset" onClick={() => onClose()}>Cancel</button>
                 </div>
             </form>
         </dialog>

@@ -1,0 +1,68 @@
+.user {
+    min-width: 600px;
+    width: 100%;
+    height: 50px;
+    padding: 0 15px;
+    border: 1px solid black;
+    border-radius: 5px;
+    background-color: whitesmoke;
+    font-size: 1.3em;
+    color: black;
+    margin: 5px 0;
+    display: flex;
+    align-items: center;
+}
+
+.user__data {
+    height: 100%;
+    width: 100%;
+    list-style-type: none;
+    display: flex;
+}
+
+.user__data__name,
+.user__data__email {
+    height: 100%;
+    display: flex;
+    place-items: center;
+}
+
+.user__data__name {
+    width: 30%;
+}
+
+.user__button__group {
+    display: flex;
+    flex-direction: row;
+    gap: 5px;
+}
+
+.group__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    border: none;
+    font-size: 1em;
+    padding: 5px;
+    border-radius: 5px;
+    width: 75px;
+}
+
+.group__button--update {
+    background-color: blue;
+}
+
+.group__button--update:hover {
+    background-color: rgba(0, 0, 255, 0.8);
+    cursor: pointer;
+}
+
+.group__button--delete {
+    background: red;
+}
+
+.group__button--delete:hover {
+    background-color: rgba(255, 0, 0, 0.8);
+    cursor: pointer;
+}
