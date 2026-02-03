@@ -1,6 +1,6 @@
 import {useState, useEffect, useRef} from "react";
 import "./UserList.css";
-import UpdateDialog from "./UpdateDialog.tsx";
+import {User} from "./User";
 
 export type User = {
     id: number;
@@ -130,39 +130,14 @@ const UserList = () => {
             </form>
             <ul className="user__list">
                 {isLoaded &&
-                    users.map((user: User) => {
-                        return (
-                            <li className="user__list__item" key={user.id}>
-                                <ul className="item__data">
-                                    <li className="item__data__name">{user.name}</li>
-                                    <li className="item__data__email">{user.email}</li>
-                                </ul>
-                                <div className="item__button__group">
-                                    <button
-                                        className="group__button group__button--delete"
-                                        onClick={() => deleteUser(user.id)}
-                                    >
-                                        Delete
-                                    </button>
-                                    <button
-                                        className="group__button group__button--update"
-                                        onClick={() => dialogRef.current?.showModal()}
-                                    >
-                                        Update
-                                    </button>
-                                </div>
-                                <UpdateDialog
-                                    dialogRef={dialogRef}
-                                    userId={user.id}
-                                    onSubmit={(data) => {
-                                        updateUser(data);
-                                        dialogRef.current?.close();
-                                    }}
-                                    onClose={() => dialogRef.current?.close()}
-                                />
-                            </li>
-                        )
-                    })}
+                    users.map((user: User) => (
+                        <User
+                            key={user.id}
+                            user={user}
+                            dialogRef={dialogRef}
+                            onUpdate={(name: string, email: string) => updateUser({id: user.id, name, email})}
+                            onDelete={() => deleteUser(user.id)}/>
+                    ))}
             </ul>
         </div>
     );
