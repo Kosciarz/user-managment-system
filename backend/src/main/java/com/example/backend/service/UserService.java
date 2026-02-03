@@ -3,7 +3,7 @@ package com.example.backend.service;
 import com.example.backend.dto.UpdateUserDto;
 import com.example.backend.dto.UserRequestDto;
 import com.example.backend.exception.ConfilictException;
-import com.example.backend.exception.UserNotFoundException;
+import com.example.backend.exception.NotFoundException;
 import com.example.backend.model.User;
 import com.example.backend.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -26,7 +26,7 @@ public class UserService {
 
     public User findById(Long id) {
         return userRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+                .orElseThrow(() -> new NotFoundException("User with id: " + id + " not found"));
     }
 
     public User create(UserRequestDto dto) {
@@ -43,7 +43,7 @@ public class UserService {
     @Transactional
     public User update(Long id, UpdateUserDto dto) throws ConfilictException {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException(id));
+                .orElseThrow(() -> new NotFoundException("User with id: " + id + " not found"));
 
         if (dto.name() != null
                 && !dto.name().isBlank()
